@@ -42,12 +42,11 @@ sam = sam_model_registry["vit_b"](
 
 mask_generator = SamAutomaticMaskGenerator(
     sam,
-    points_per_side=32,
-    pred_iou_thresh=0.88,
-    stability_score_thresh=0.94,
-    crop_n_layers=1,
-    crop_n_points_downscale_factor=2,
-    min_mask_region_area=1500
+    points_per_side=8,
+    crop_n_layers=0,
+    pred_iou_thresh=0.8,
+    stability_score_thresh=0.8,
+    min_mask_region_area=500
 )
 
 
@@ -63,7 +62,7 @@ def extract_rooftop_sam(img_pil):
 # IMAGE RESIZE FOR FASTER SAM PROCESSING
 # ------------------------------------------
 
-    max_size = 1800
+    max_size = 512
 
     h_original, w_original = image.shape[:2]
 
