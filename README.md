@@ -4,8 +4,7 @@
 > Built using **OpenCV, PVGIS and Streamlit**
 
 **Live app:** [solar-iq.streamlit.app](https://solar-iq.streamlit.app/)  
-**Maintained by:** [Sparsh Jain](https://github.com/Sparsh0227)  
-**Based on:** [Solar Industry AI Assistant](https://github.com/parshvigoyal/solar-industry-ai-assistant) by Parshvi Goyal
+**Maintained by:** [Sparsh Jain](https://github.com/Sparsh0227)
 
 Upload a satellite image of a rooftop and Solar-IQ finds the roof, marks obstacles, lays out real-size panels, and estimates energy, cost and payback. It uses classical OpenCV, with no deep-learning model.
 
