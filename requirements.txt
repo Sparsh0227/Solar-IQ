@@ -3,12 +3,4 @@ opencv-python-headless
 numpy
 Pillow
 requests
-transformers
-torch
 matplotlib
-pvlib
-pandas
-torchvision
-python-dotenv
-segment-anything
-gdown

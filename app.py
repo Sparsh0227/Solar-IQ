@@ -1,14 +1,18 @@
+import math
+
+import matplotlib.pyplot as plt
+import numpy as np
 import streamlit as st
 from PIL import Image
-from utils import sam_rooftop, solar_data
-import matplotlib.pyplot as plt
+
+from utils import rooftop_analysis, solar_calculator, solar_data
 
 # ---------------------------------------------------
 # PAGE CONFIG
 # ---------------------------------------------------
 
 st.set_page_config(
-    page_title="🌞 Solar Industry AI Assistant - SolarIQ",
+    page_title="🌞 Solar Industry AI Assistant",
     layout="wide",
     page_icon="☀️"
 )
@@ -52,111 +56,17 @@ h1, h2, h3, h4 {
 }
 
 .metric-card {
-
-    background:
-    linear-gradient(
-        135deg,
-        rgba(16,185,129,0.15),
-        rgba(59,130,246,0.10)
-    );
-
-    border-radius: 25px;
-
-    padding: 25px;
-
-    text-align:center;
-
-    border:1px solid rgba(
-        255,
-        255,
-        255,
-        0.12
-    );
-
-    box-shadow:
-    0 0 20px rgba(
-        52,
-        211,
-        153,
-        0.25
-    );
-
-    transition:
-    0.3s ease-in-out;
+    background: linear-gradient(135deg, #111827, #1F2937);
+    padding: 20px;
+    border-radius: 18px;
+    text-align: center;
+    border: 1px solid #374151;
+    box-shadow: 0px 4px 12px rgba(0,0,0,0.3);
 }
 
-/* HOVER EFFECT */
-
-.metric-card:hover {
-
-    transform:
-    translateY(-8px)
-    scale(1.02);
-
-    box-shadow:
-    0 0 50px rgba(
-        52,
-        211,
-        153,
-        0.5
-    );
+.sidebar .sidebar-content {
+    background-color: #111827;
 }
-
-
-/* ==========================
-   PREMIUM NEON SIDEBAR
-========================== */
-
-section[data-testid="stSidebar"] {
-
-    background:
-    linear-gradient(
-        180deg,
-        #111827,
-        #0B1120
-    );
-
-    border-right:
-    1px solid rgba(
-        52,
-        211,
-        153,
-        0.18
-    );
-
-    box-shadow:
-    0 0 30px rgba(
-        52,
-        211,
-        153,
-        0.12
-    );
-}
-
-section[data-testid="stSidebar"] label {
-
-    color: white !important;
-    font-weight: 600;
-}
-
-section[data-testid="stSidebar"] input {
-
-    background:
-    rgba(255,255,255,0.05)
-    !important;
-
-    border:
-    1px solid rgba(
-        52,
-        211,
-        153,
-        0.2
-    ) !important;
-
-    border-radius: 12px;
-}        
-
-
 
 .highlight {
     color: #34D399;
@@ -173,26 +83,18 @@ section[data-testid="stSidebar"] input {
 st.markdown("""
 <div class="hero-box">
 
-<h1>
-☀️ SolarIQ Intelligence Dashboard
-</h1>
+# 🌞 Solar Industry AI Assistant
 
-<h3>
-🛰️ AI-Powered Rooftop Solar Intelligence Platform Developed By Sparsh Jain
-</h3>
+### ⚡ AI-Powered Rooftop Solar Intelligence Platform
 
-<hr>
+Transform rooftop satellite imagery into:
 
-<p style="font-size:18px;">
-
-🏠 SAM-Based Rooftop Segmentation <br>
-🚧 AI Obstacle Detection <br>
-☀️ Solar Feasibility Analysis <br>
-📡 PVGIS Solar Irradiance Intelligence <br>
-💰 ROI & Financial Intelligence <br>
-🤖 AI Solar Recommendations
-
-</p>
+ 🏠 Rooftop & Obstacle Detection (OpenCV)  
+ 🔲 Real Panel Layout & Capacity  
+ ☀️ PVGIS Solar Irradiance Analysis  
+ 💰 ROI & Financial Forecasting  
+ 🤖 AI-Based Solar Recommendations  
+ 📊 Smart Energy Insights  
 
 </div>
 """, unsafe_allow_html=True)
@@ -201,37 +103,27 @@ st.markdown("""
 # HOW TO USE
 # ---------------------------------------------------
 
-with st.expander("📘 How To Use The Solar Analysis Platform", expanded=True):
+with st.expander("📘 How To Use The Solar Analysis Platform", expanded=False):
 
     st.markdown("""
-### 🛰️ Step 1 — Upload Rooftop Image
-Upload a rooftop satellite or aerial image for AI-based analysis.
+### 🛰️ Step 1 — Upload a top-down rooftop image
+A satellite or drone screenshot with the roof roughly in the centre and a
+little ground around it works best.
 
----
+### 📏 Step 2 — Set the image scale
+Areas are only as accurate as the scale. Enter the ground resolution in
+metres per pixel, or work it out from the map zoom level in the sidebar.
 
-### ⚙️ Step 2 — Configure Solar Parameters
-Customize:
-- 📍 Latitude & Longitude
-- ⚡ Electricity Tariff
-- 🏗️ Installation Cost
+### ⚙️ Step 3 — Location and costs
+Latitude and longitude fetch the solar yield from PVGIS. Tariff and
+installed cost drive the savings and payback.
 
----
-
-### 🤖 Step 3 — AI Solar Processing
-The system automatically performs:
-
-- 🛰️ SAM Rooftop Segmentation  
-- 📐 Usable Rooftop Area Estimation  
-- ☀️ PVGIS Solar Irradiance Analysis  
-- ⚡ Annual Solar Energy Estimation  
-- 💰 ROI & Financial Calculations  
-- 🚧 Obstacle Detection & Filtering  
-- 🤖 AI-Based Solar Recommendations
-
----
-
-### 📥 Step 4 — Download Report
-Export your complete rooftop solar assessment report.
+### 🔍 What the analysis does
+- Separates the roof from its surroundings by colour (k-means in Lab)
+- Marks skylights, tanks, stair rooms and shadows as obstacles, while
+  ignoring harmless stains
+- Keeps an edge walkway and a gap around obstacles
+- Fits real panels on the remaining area, aligned with the roof
 """)
 
 # ---------------------------------------------------
@@ -240,105 +132,154 @@ Export your complete rooftop solar assessment report.
 
 st.sidebar.markdown("# ⚙️ Solar Configuration")
 
-st.sidebar.markdown("""
-Customize rooftop location and
-financial parameters for
-personalized solar analysis.
-""")
-
+st.sidebar.markdown("### 📍 Location")
 latitude = st.sidebar.number_input(
-    "📍 Latitude",
-    value=23.2599,
-    format="%.6f",
-    help="Enter rooftop latitude"
-)
-
+    "Latitude", value=23.2513, format="%.6f",
+    help="Rooftop latitude (default: Bhopal)")
 longitude = st.sidebar.number_input(
-    "📍 Longitude",
-    value=77.4126,
-    format="%.6f",
-    help="Enter rooftop longitude"
-)
+    "Longitude", value=77.5250, format="%.6f",
+    help="Rooftop longitude (default: Bhopal)")
 
+st.sidebar.markdown("### 📏 Image scale")
+scale_mode = st.sidebar.radio(
+    "How do you know the scale?",
+    ["Map zoom level", "Metres per pixel"],
+    help="Google Maps, Bing and OpenStreetMap screenshots: use the zoom "
+         "level. Drone images or other sources: enter metres per pixel.")
+if scale_mode == "Map zoom level":
+    zoom = st.sidebar.slider("Zoom level", 16.0, 22.0, 20.0, 0.5,
+                             help="Visible in the map URL, e.g. ...,19z")
+    dpr = st.sidebar.selectbox(
+        "Screen scaling", [1.0, 1.25, 1.5, 2.0], index=0,
+        help="Your display scaling when the screenshot was taken "
+             "(Retina/HiDPI screens are usually 2).")
+    m_per_px = rooftop_analysis.zoom_to_m_per_px(zoom, latitude, dpr)
+    st.sidebar.caption(f"≈ {m_per_px:.3f} m per pixel")
+else:
+    m_per_px = st.sidebar.number_input(
+        "Metres per pixel", value=0.10, min_value=0.005, max_value=2.0,
+        step=0.01, format="%.3f")
+
+st.sidebar.markdown("### 💰 Costs")
 electricity_cost = st.sidebar.number_input(
-    "⚡ Electricity Cost (₹/kWh)",
-    value=8.0,
-    step=0.01,
-    help="Electricity tariff per kWh"
-)
-
+    "⚡ Electricity Cost (₹/kWh)", value=8.0, step=0.1,
+    help="Electricity tariff per kWh")
 system_cost = st.sidebar.number_input(
-    "🏗️ System Cost (₹/Watt)",
-    value=55.0,
-    step=0.1,
-    help="Estimated installation cost"
-)
+    "🏗️ System Cost (₹/Watt)", value=55.0, step=1.0,
+    help="Installed cost per watt peak")
+
+with st.sidebar.expander("🔧 Advanced layout settings"):
+    setback_m = st.number_input("Edge walkway (m)", 0.0, 3.0, 0.6, 0.1)
+    obstacle_gap_m = st.number_input("Gap around obstacles (m)",
+                                     0.0, 3.0, 0.5, 0.1)
+    row_gap_m = st.number_input("Gap between panel rows (m)",
+                                0.0, 3.0, 0.4, 0.1)
+    panel_watt = st.number_input("Panel rating (Wp)", 200, 800, 550, 10)
+    panel_len = st.number_input("Panel length (m)", 1.0, 3.0, 2.278, 0.01)
+    panel_wid = st.number_input("Panel width (m)", 0.5, 2.0, 1.134, 0.01)
+    system_loss = st.number_input("System losses (%)", 0.0, 40.0, 14.0, 1.0,
+                                  help="Wiring, inverter, soiling, mismatch")
 
 uploaded_file = st.file_uploader(
-    "📷 Upload Rooftop Image",
-    type=["png", "jpg", "jpeg"]
-)
+    "📷 Upload Rooftop Image", type=["png", "jpg", "jpeg"])
 
 # ---------------------------------------------------
-# FINANCIAL CALCULATIONS
+# NUMBER FORMATS (short, so metrics never get cut off)
 # ---------------------------------------------------
 
-def calculate_financials(
-    irradiance_per_kwp,
-    electricity_cost,
-    system_cost,
-    roof_area_m2
-):
+def inr(x):
+    """₹ in Indian units: ₹2.09 Cr, ₹46.9 L, ₹8,500."""
+    if abs(x) >= 1e7:
+        return f"₹{x / 1e7:,.2f} Cr"
+    if abs(x) >= 1e5:
+        return f"₹{x / 1e5:,.1f} L"
+    return f"₹{x:,.0f}"
 
-    installed_kwp = roof_area_m2 / 10
 
-    total_cost = installed_kwp * 1000 * system_cost
+def energy(kwh):
+    """kWh below 100,000, MWh above."""
+    return f"{kwh / 1000:,.0f} MWh" if kwh >= 1e5 else f"{kwh:,.0f} kWh"
 
-    annual_energy = irradiance_per_kwp * installed_kwp
 
-    annual_savings = annual_energy * electricity_cost
+# ---------------------------------------------------
+# CACHED WORK
+# ---------------------------------------------------
 
-    if annual_savings > 0:
-        payback_years = total_cost / annual_savings
+
+@st.cache_data(show_spinner=False)
+def run_analysis(image_bytes, m_per_px, setback_m, obstacle_gap_m,
+                 panel_size, panel_watt, row_gap_m):
+    import io
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+    return rooftop_analysis.analyze_rooftop(
+        img, m_per_px=m_per_px, setback_m=setback_m,
+        obstacle_gap_m=obstacle_gap_m, panel_size_m=panel_size,
+        panel_watt=panel_watt, row_gap_m=row_gap_m)
+
+
+@st.cache_data(show_spinner=False, ttl=24 * 3600)
+def fetch_yield(lat, lon, loss):
+    return solar_data.get_pvgis_yield(round(lat, 4), round(lon, 4), loss)
+
+
+# ---------------------------------------------------
+# RECOMMENDATIONS (rule-based, from the measured numbers)
+# ---------------------------------------------------
+
+def build_recommendations(r, fin, pv):
+    lines = []
+    usable_share = r.usable_m2 / r.footprint_m2 if r.footprint_m2 else 0
+
+    lines.append("### 🏠 Roof")
+    if usable_share >= 0.55:
+        lines.append(f"- {usable_share:.0%} of the roof is usable: a good "
+                     "candidate for a large array.")
+    elif usable_share >= 0.3:
+        lines.append(f"- {usable_share:.0%} of the roof is usable. Obstacles "
+                     "and edges take a fair share; check whether any can be "
+                     "moved or raised structures used.")
     else:
-        payback_years = float('inf')
+        lines.append(f"- Only {usable_share:.0%} of the roof is usable. "
+                     "Consider elevated mounting over obstacles, or check the "
+                     "image scale and crop.")
+    if r.obstacle_count:
+        lines.append(f"- {r.obstacle_count} obstacles cover "
+                     f"{r.obstacle_m2:.0f} m². Tall ones (tanks, stair rooms) "
+                     "cast longer shadows in winter; keep panels clear of "
+                     "them on the north side.")
 
-    return total_cost, annual_savings, payback_years
+    lines.append("### 🔲 System")
+    lines.append(f"- {r.panel_count} × {int(panel_watt)} Wp panels = "
+                 f"**{r.capacity_kwp:.1f} kWp**.")
+    if pv:
+        az = pv["azimuth"]
+        facing = "south" if abs(az) <= 10 else (
+            f"{abs(az)}° {'west' if az > 0 else 'east'} of south")
+        lines.append(f"- Best fixed angle here: **{pv['tilt']}° tilt**, "
+                     f"facing {facing}. Lower tilts (10–15°) need less row "
+                     "spacing and wind load for a small loss in yield.")
+    if r.capacity_kwp > 10:
+        lines.append("- Above 10 kW, net-metering approval and a structural "
+                     "check of the slab are usually required.")
 
-# ---------------------------------------------------
-# AI RECOMMENDATIONS
-# ---------------------------------------------------
+    if fin:
+        lines.append("### 💰 Money")
+        pb = fin["payback_years"]
+        if math.isfinite(pb):
+            verdict = ("strong" if pb <= 5 else
+                       "reasonable" if pb <= 8 else "slow")
+            lines.append(f"- Payback in **{pb:.1f} years** ({verdict}).")
+        lines.append(f"- About {inr(fin['lifetime_savings'])} saved over "
+                     "25 years at today's tariff.")
+        lines.append("- PM Surya Ghar and state subsidies can cut the "
+                     "upfront cost for homes; check eligibility.")
 
-def generate_professional_ai_recommendations(
-    rooftop_area,
-    annual_energy,
-    installation_cost,
-    roi_payback
-):
+    lines.append("### 🧹 Upkeep")
+    lines.append("- Clean panels every 2–4 weeks in dusty months; dust can "
+                 "cut output noticeably in central India's dry season.")
+    lines.append("- Inspect wiring and inverter once a year.")
+    return "\n".join(lines)
 
-    return f"""
-### 🌞 Solar Deployment Insights
-
-✅ Rooftop suitability appears favorable for medium-scale solar deployment.
-
-### 🏗️ Installation Recommendations
-- Use high-efficiency monocrystalline solar panels.
-- Ensure structural rooftop assessment before deployment.
-- Maintain optimized panel tilt for maximum irradiance.
-
-### ⚡ Maintenance Recommendations
-- Clean solar panels every 1–3 months.
-- Perform annual technical inspections.
-- Monitor inverter efficiency regularly.
-
-### 💰 Financial Outlook
-- Estimated ROI Payback Period: {roi_payback:.1f} years
-- Long-term savings potential is highly promising.
-- Net-metering and subsidies may improve returns further.
-
-### 🚀 Overall Assessment
-This rooftop demonstrates strong potential for sustainable solar energy generation and long-term operational savings.
-"""
 
 # ---------------------------------------------------
 # MAIN ANALYSIS
@@ -346,295 +287,146 @@ This rooftop demonstrates strong potential for sustainable solar energy generati
 
 if uploaded_file:
 
-    image = Image.open(uploaded_file).convert("RGB")
+    image_bytes = uploaded_file.getvalue()
+    with st.spinner("Analysing rooftop…"):
+        r = run_analysis(image_bytes, float(m_per_px), float(setback_m),
+                         float(obstacle_gap_m),
+                         (float(panel_len), float(panel_wid)),
+                         float(panel_watt), float(row_gap_m))
 
-    st.markdown("## 🛰️ Uploaded Rooftop Image")
+    for note in r.notes:
+        st.warning(note)
 
-    st.image(
-        image,
-        use_container_width=True
-    )
-
-    with st.spinner(
-        "🛰️ Running SAM rooftop analysis..."
-    ):
-
-        (
-            rooftop_mask,
-            obstacle_mask,
-            final_mask,
-            roof_area_m2
-        ) = sam_rooftop.extract_rooftop_sam(image)
-
-    st.success(
-        "✅ Rooftop AI analysis completed"
-    )
-
-    st.write("")
-
+    st.markdown("## 🛰️ Rooftop Analysis")
+    c1, c2 = st.columns(2)
+    with c1:
+        st.image(r.overlay, caption="Panel layout on the roof",
+                 width="stretch")
+    with c2:
+        st.image(r.zone_map, caption="Zones", width="stretch")
     st.markdown(
-        "## 🔬 AI Rooftop Research Analysis"
-    )
+        "🟩 usable &nbsp; 🟥 obstacle &nbsp; 🟨 walkway / clearance &nbsp; "
+        "⬛ outside roof &nbsp; 🟦 panels")
 
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-
-        st.markdown(
-            "### 🏠 SAM Rooftop Mask"
-        )
-
-        st.image(
-            rooftop_mask,
-            use_container_width=True,
-            clamp=True
-        )
-
-    with col2:
-
-        st.markdown(
-            "### 🚧 Obstacle Detection"
-        )
-
-        st.image(
-            obstacle_mask,
-            use_container_width=True,
-            clamp=True
-        )
-
-    with col3:
-
-        st.markdown(
-            "### ☀️ Final Usable Area"
-        )
-
-        st.image(
-            final_mask,
-            use_container_width=True,
-            clamp=True
-        )
-
-    st.markdown(f"""
-    <div class="info-card">
-
-    ## 📐 Estimated Rooftop Area
-
-    ### {roof_area_m2:.2f} m²
-
-    AI-estimated solar deployable rooftop surface.
-
-    </div>
-    """, unsafe_allow_html=True)
-
-    
-
-    st.markdown("""
-<div class="info-card">
-
-### ☀️ Solar Suitability
-
-The detected rooftop region represents the estimated
-usable surface suitable for solar deployment after
-practical rooftop optimization and filtering.
-
-</div>
-""", unsafe_allow_html=True)
+    a1, a2, a3, a4 = st.columns(4)
+    a1.metric("🏠 Roof area", f"{r.footprint_m2:,.0f} m²")
+    a2.metric("🚧 Obstacles", f"{r.obstacle_m2:,.0f} m²")
+    a2.caption(f"{r.obstacle_count} found")
+    a3.metric("✅ Usable area", f"{r.usable_m2:,.0f} m²")
+    a4.metric("🔲 Panels", f"{r.panel_count}")
+    a4.caption(f"{r.capacity_kwp:.1f} kWp")
 
     # ---------------------------------------------------
-    # PVGIS DATA
+    # PVGIS + FINANCIALS
     # ---------------------------------------------------
 
-    irradiance_per_kwp = solar_data.get_pvgis_irradiance(
-        latitude,
-        longitude
-    )
+    with st.spinner("Fetching solar data from PVGIS…"):
+        pv = fetch_yield(latitude, longitude, float(system_loss))
 
-    if irradiance_per_kwp is None:
-
-        st.error(
-            "⚠️ Unable to retrieve PVGIS irradiance data for this location."
-        )
-
+    if pv is None:
+        st.warning("⚠️ PVGIS could not be reached. Using a typical Indian "
+                   "yield of 1,450 kWh per kWp per year instead.")
+        specific_yield = 1450.0
     else:
+        specific_yield = pv["specific_yield"]
 
-        total_cost, annual_savings, payback_years = calculate_financials(
-            irradiance_per_kwp,
-            electricity_cost,
-            system_cost,
-            roof_area_m2
-        )
+    fin = solar_calculator.calc_financials(
+        r.capacity_kwp, specific_yield, electricity_cost, system_cost)
 
-        estimated_annual_energy = (
-            irradiance_per_kwp
-            * roof_area_m2
-            * 0.18
-        )
+    st.markdown("## ⚡ Solar Potential & Financial Insights")
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("☀️ Annual energy", energy(fin["annual_kwh"]))
+    m1.caption(f"{specific_yield:,.0f} kWh per kWp")
+    m2.metric("💰 Installation cost", inr(fin["total_cost"]))
+    m3.metric("📈 Annual savings", inr(fin["annual_savings"]))
+    pb = fin["payback_years"]
+    m4.metric("⏳ Payback", f"{pb:.1f} years" if math.isfinite(pb) else "—")
 
-        # ---------------------------------------------------
-        # METRICS
-        # ---------------------------------------------------
+    # ---------------------------------------------------
+    # CHARTS
+    # ---------------------------------------------------
 
-        st.markdown(
-            "## ⚡ Solar Potential & Financial Insights"
-        )
+    if r.capacity_kwp > 0:
+        g1, g2 = st.columns(2)
+        months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"]
+        with g1:
+            st.markdown("#### 📅 Monthly generation")
+            fig, ax = plt.subplots(figsize=(6, 3))
+            if pv:
+                monthly = np.array(pv["monthly_kwh"]) * r.capacity_kwp
+                ax.bar(range(12), monthly, color="#34D399")
+                ax.set_xticks(range(12), months)
+                ax.set_ylabel("kWh")
+            else:
+                ax.text(0.5, 0.5, "Monthly data needs PVGIS",
+                        ha="center", va="center", transform=ax.transAxes)
+                ax.set_axis_off()
+            ax.spines[["top", "right"]].set_visible(False)
+            fig.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
+        with g2:
+            st.markdown("#### 📈 Payback")
+            fig, ax = plt.subplots(figsize=(6, 3))
+            cum = np.cumsum(fin["yearly_savings"]) - fin["total_cost"]
+            years = np.arange(1, len(cum) + 1)
+            ax.plot(years, cum / 1e5, color="#34D399", lw=2)
+            ax.axhline(0, color="#9CA3AF", lw=1)
+            ax.set_xlabel("Year")
+            ax.set_ylabel("Net position (₹ lakh)")
+            ax.spines[["top", "right"]].set_visible(False)
+            fig.tight_layout()
+            st.pyplot(fig)
+            plt.close(fig)
 
-        m1, m2 = st.columns(2)
-        m3, m4 = st.columns(2)
+    # ---------------------------------------------------
+    # RECOMMENDATIONS
+    # ---------------------------------------------------
 
-        with m1:
-            st.markdown(f"""
-            <div class="metric-card">
-            <h3>☀️ Annual Energy</h3>
-            <h2>{estimated_annual_energy:.2f} kWh</h2>
-            </div>
-            """, unsafe_allow_html=True)
+    recs = build_recommendations(r, fin, pv)
+    st.markdown("## 🤖 Solar Recommendations")
+    st.markdown(recs)
 
-        with m2:
-            st.markdown(f"""
-            <div class="metric-card">
-            <h3>💰 Installation Cost</h3>
-            <h2>₹{total_cost:,.0f}</h2>
-            </div>
-            """, unsafe_allow_html=True)
+    # ---------------------------------------------------
+    # REPORT
+    # ---------------------------------------------------
 
-        with m3:
-            st.markdown(f"""
-            <div class="metric-card">
-            <h3>📈 Annual Savings</h3>
-            <h2>₹{annual_savings:,.0f}</h2>
-            </div>
-            """, unsafe_allow_html=True)
+    pv_line = (f"{specific_yield:,.0f} kWh/kWp/year (PVGIS, "
+               f"{pv['database']}, tilt {pv['tilt']}°)" if pv else
+               f"{specific_yield:,.0f} kWh/kWp/year (typical value; "
+               "PVGIS unavailable)")
+    report = f"""SOLAR INDUSTRY AI ASSISTANT REPORT
+----------------------------------
 
-        with m4:
-            st.markdown(f"""
-            <div class="metric-card">
-            <h3>⏳ ROI Payback</h3>
-            <h2>{payback_years:.1f} Years</h2>
-            </div>
-            """, unsafe_allow_html=True)
+Location: {latitude:.5f}, {longitude:.5f}
+Image scale: {m_per_px:.3f} m per pixel
 
-        # ---------------------------------------------------
-        # ROI VISUALIZATION
-        # ---------------------------------------------------
+ROOF
+Roof area:            {r.footprint_m2:,.1f} m²
+Obstacles:            {r.obstacle_m2:,.1f} m² ({r.obstacle_count} found)
+Usable area:          {r.usable_m2:,.1f} m²
+Edge walkway:         {setback_m} m, obstacle gap: {obstacle_gap_m} m
 
-        st.markdown(
-            "## 📊 ROI Payback Visualization"
-        )
+SYSTEM
+Panels:               {r.panel_count} x {int(panel_watt)} Wp ({panel_len} x {panel_wid} m)
+Capacity:             {r.capacity_kwp:,.2f} kWp
+Solar yield:          {pv_line}
+Annual energy:        {fin['annual_kwh']:,.0f} kWh
 
-        fig, ax = plt.subplots(
-            figsize=(8, 4)
-        )
+FINANCIALS
+Installation cost:    ₹{fin['total_cost']:,.0f}
+Annual savings:       ₹{fin['annual_savings']:,.0f}
+Payback:              {f"{pb:.1f} years" if math.isfinite(pb) else "n/a"}
+25-year savings:      ₹{fin['lifetime_savings']:,.0f}
 
-        ax.bar(
-            ["ROI Payback"],
-            [payback_years],
-            width=0.55,
-            color="#34D399"
-        )
+RECOMMENDATIONS
+{recs.replace('### ', '').replace('**', '')}
+"""
 
-        # dark dashboard background
-        ax.set_facecolor("#0B1120")
-        fig.patch.set_facecolor("#0B1120")
-
-        # remove ugly borders
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-
-        # white text
-        ax.tick_params(colors="white")
-        ax.yaxis.label.set_color("white")
-
-        ax.set_ylabel(
-            "Years",
-            color="white"
-        )
-
-        ax.set_title(
-            "Solar ROI Dashboard",
-            color="white",
-            fontsize=14
-        )
-
-        # soft grid
-        ax.grid(alpha=0.15)
-
-        st.pyplot(fig)
-
-        # ---------------------------------
-        # AI OUTPUT
-        # ---------------------------------
-
-        ai_output = generate_professional_ai_recommendations(
-            roof_area_m2,
-            estimated_annual_energy,
-            total_cost,
-            payback_years
-        )
-
-        st.markdown(
-            "## 🤖 AI Solar Recommendations"
-        )
-
-        with st.container():
-
-            st.markdown(
-                """
-                <div class="info-card">
-                """,
-                unsafe_allow_html=True
-            )
-
-            st.markdown(ai_output)
-
-            st.markdown(
-                """
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-        # ---------------------------------------------------
-        # REPORT
-        # ---------------------------------------------------
-
-        report = f"""
-    SOLAR INDUSTRY AI ASSISTANT REPORT
-    ----------------------------------
-
-    Latitude: {latitude}
-    Longitude: {longitude}
-
-    Detected Rooftop Area:
-    {roof_area_m2:.2f} m²
-
-    Estimated Solar Capacity:
-    {roof_area_m2 * 0.18:.2f} kWp
-
-    Estimated Annual Solar Energy:
-    {estimated_annual_energy:.2f} kWh
-
-    Estimated Installation Cost:
-    ₹{total_cost:,.2f}
-
-    Estimated Annual Savings:
-    ₹{annual_savings:,.2f}
-
-    ROI Payback Period:
-    {payback_years:.1f} years
-
-    AI Recommendations:
-    {ai_output}
-    """
-
-        st.download_button(
-            "📥 Download Full Solar Analysis Report",
-            report,
-            "solar_report.txt",
-            "text/plain"
-        )
+    st.download_button("📥 Download Full Solar Analysis Report", report,
+                       "solar_report.txt", "text/plain")
 
 else:
 
-    st.info(
-        "📷 Upload a rooftop image to begin AI-powered rooftop solar analysis."
-    )
+    st.info("📷 Upload a rooftop image to begin the analysis. "
+            "Sample images are in the repository (e.g. Hostel LNCT.png).")

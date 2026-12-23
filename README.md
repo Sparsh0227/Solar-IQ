@@ -1,340 +1,196 @@
-# ☀️ SolarIQ Pro — AI Powered Rooftop Solar Intelligence Platform
+# 🌞 Solar Industry AI Assistant
 
-> 🛰️ AI-powered rooftop solar analysis using **SAM (Segment Anything Model)**, **OpenCV**, **PVGIS Solar Data**, and **Financial Intelligence** to estimate solar feasibility, rooftop usability, ROI, annual energy generation, and deployment recommendations.
+> ### AI-Powered Rooftop Solar Analysis & Financial Estimation Platform  
+> Built using **OpenCV, PVGIS and Streamlit**
 
----
+**Live app:** [parshvigoyal-solar-ai.streamlit.app](https://parshvigoyal-solar-ai.streamlit.app/)
 
-# 🌞 SolarIQ Pro
-
-🚀 **An Intelligent Rooftop Solar Analysis & Recommendation Platform**  
-Developed for automated rooftop solar feasibility assessment using **Artificial Intelligence + Computer Vision + Solar Irradiance Intelligence**.
-
-✨ Built with:
-
-🛰️ SAM-based rooftop segmentation
-
-🚧 OpenCV-based obstacle detection and filtering
-
-☀️ Rooftop usable area estimation
-
-📡 PVGIS solar irradiance analysis
-
-⚡ Annual solar energy estimation
-
-💰 Financial analysis and ROI payback calculation
-
-🤖 Intelligent recommendation generation
-
-📥 Downloadable rooftop solar assessment report
-
-🎨 Interactive Streamlit dashboard UI
+This is the first version of SolarIQ, rebuilt with classical OpenCV (no deep-learning model). The newer version, [SolarIQ Pro](https://github.com/parshvigoyal/solarIQ-pro-by-parshvi), lets you click a roof and segments it with MobileSAM.
 
 ---
 
-## 🖼️ Project Preview
+## 🧭 Overview
 
-> Add screenshots of your project UI here
+**Solar Industry AI Assistant** is an intelligent web-based application that analyzes rooftop satellite images to estimate:
 
-Example:
+✅ Usable Rooftop Area  
+✅ Annual Solar Energy Generation  
+✅ Installation Cost  
+✅ Annual Savings  
+✅ ROI Payback Period  
 
-```md
-![Dashboard](images/dashboard.png)
-![Analysis](images/analysis.png)
-```
+The project combines:
 
----
+- 🖼️ Computer Vision (OpenCV)
+- ☀️ PVGIS Solar Irradiance Data
+- 📊 Financial Modeling
+- 🤖 AI-Powered Recommendations
+- 🌐 Interactive Streamlit Dashboard
 
-# 🎯 Project Objective
+to deliver a complete rooftop solar analysis platform.
 
-The goal of **SolarIQ Pro** is to automate rooftop solar feasibility analysis by intelligently identifying rooftop regions, filtering unusable areas, estimating solar generation potential, and calculating financial viability.
+This system is mainly designed for:
 
-Instead of manually estimating rooftop capacity and installation feasibility, the system provides an **AI-assisted solar intelligence workflow** using image processing and solar analytics.
+🏫 Colleges  
+🏢 Office Buildings  
+🏬 Small Organizations  
+🏠 Medium-Scale Rooftops  
 
----
-
-# 🚀 Key Features
-
-## 🏠 SAM Rooftop Segmentation
-
-Uses **Meta AI’s Segment Anything Model (SAM)** to automatically identify rooftop regions from uploaded rooftop or aerial imagery.
-
-✔ Detects rooftop surfaces  
-✔ Separates rooftop from surroundings  
-✔ Creates rooftop mask for analysis  
-✔ Works automatically without manual annotation
+rather than large city-scale GIS systems.
 
 ---
 
-## 🚧 OpenCV Obstacle Detection
+# 🎯 Project Goal
 
-Uses **OpenCV image processing techniques** to detect darker rooftop regions that may represent:
+The goal of this project is to simplify rooftop solar assessment using AI and satellite imagery.
 
-- 🌳 Trees
-- 🧱 Structures
-- 🛰️ Equipment
-- 🌑 Shadow regions
-- ⚡ Rooftop obstacles
+The system helps users:
 
-Processing includes:
-
-✔ Grayscale conversion  
-✔ Gaussian blurring  
-✔ Threshold-based filtering  
-✔ Morphological dilation  
-✔ Obstacle masking
+- Detect rooftop regions automatically
+- Estimate usable solar deployment area
+- Analyze solar energy potential
+- Calculate installation cost & savings
+- Estimate ROI payback period
+- Generate AI-powered solar recommendations
 
 ---
 
-## 📐 Rooftop Usable Area Estimation
+# ⚙️ System Workflow
 
-The system combines:
-
-🛰️ **SAM Rooftop Segmentation**
-
-- 🚧 **Obstacle Detection**
-
-to estimate the **solar deployable rooftop surface area**.
-
-This helps determine how much rooftop space is realistically usable for solar panel deployment.
+## 1️⃣ Upload Rooftop Image
+Upload a clear rooftop satellite/aerial image.
 
 ---
 
-## ☀️ PVGIS Solar Irradiance Intelligence
+## 2️⃣ Enter Location & Cost Parameters
 
-The platform integrates **PVGIS (Photovoltaic Geographical Information System)** to retrieve solar irradiance information based on:
+Users provide:
 
-📍 Latitude  
-📍 Longitude
+📍 Latitude & Longitude  
+→ Used to fetch PVGIS solar irradiance data
 
-This data helps estimate:
+⚡ Electricity Cost (₹/kWh)  
+→ Used for annual savings calculation
 
-- ☀️ Solar energy generation
-- ⚡ Annual energy output
-- 📈 Rooftop solar potential
-
----
-
-## 💰 Financial Intelligence
-
-SolarIQ Pro estimates:
-
-💸 Installation Cost  
-⚡ Annual Energy Production  
-💵 Annual Savings  
-📊 ROI Payback Period
-
-Financial metrics are calculated dynamically using:
-
-- Rooftop usable area
-- Electricity tariff
-- Installation cost
-- Solar irradiance values
+💰 System Cost (₹/Watt)  
+→ Used for installation cost estimation
 
 ---
 
-## 🤖 AI Solar Recommendations
+## 3️⃣ Set the Image Scale
 
-The platform provides practical rooftop solar recommendations including:
+Areas are only as good as the scale, so the app asks for it:
 
-✅ Installation guidance  
-✅ Solar deployment suggestions  
-✅ Maintenance recommendations  
-✅ Financial outlook insights  
-✅ ROI interpretation
+📏 **Map zoom level** (Google Maps / Bing / OpenStreetMap screenshots)  
+→ converted to metres per pixel for your latitude and screen scaling
 
-> Current implementation uses **rule-based recommendation logic** generated from rooftop and financial metrics.
+📏 **Metres per pixel** (drone or other imagery)
 
 ---
 
-# 🧠 How The Project Works
+## 4️⃣ Rooftop & Obstacle Detection (OpenCV)
 
-## Step 1 — 📷 Upload Rooftop Image
+A classical computer-vision pipeline, no deep-learning model:
 
-User uploads:
+1. **Edge-preserving smoothing** (bilateral filter) so concrete texture and stains stop looking like edges
+2. **Colour clustering** (k-means in CIE Lab): the cluster that dominates the centre of the image is the roof material; similar colours are merged in
+3. **Roof outline**: the main connected roof region with holes filled
+4. **Obstacles vs. stains**: anything inside the outline that is not roof material is tested on colour contrast and edge sharpness. Skylights, water tanks, stair rooms and shadows become obstacles; soft, similar-coloured stains stay usable
+5. **Usable area**: roof minus an edge walkway and a clearance gap around every obstacle, with slivers too thin for a panel removed
+6. **Panel layout**: real-size modules (default 550 Wp, 2.278 × 1.134 m) packed on a grid aligned with the roof's main direction (found with `minAreaRect`), with row gaps for shading and cleaning
 
-- Rooftop satellite image
-- Drone image
-- Rooftop aerial image
+Output: a panel-layout overlay, a colour-coded zone map, and roof / obstacle / usable areas in m².
 
 ---
 
-## Step 2 — 🛰️ Rooftop Detection Using SAM
+## 5️⃣ PVGIS Solar Yield
 
-The uploaded image is processed using **Segment Anything Model (SAM)**.
+Using latitude & longitude, the app calls the **PVGIS PVcalc API** (EU Joint Research Centre), which returns:
 
-SAM automatically:
+☀️ Annual and monthly output per kWp at the optimal tilt and azimuth, with temperature and system losses included
 
-❌ Removes irrelevant background  
-✅ Identifies rooftop region  
-✅ Creates rooftop segmentation mask
+If PVGIS cannot be reached, a typical Indian value of 1,450 kWh/kWp/year is used and the app says so.
 
-Example:
+---
 
-Before:
+## 6️⃣ Financial Analysis
+
+All figures come from one number, the installed capacity from the panel layout:
+
+💰 Installation Cost  
+📈 Annual Savings  
+⏳ Payback (with 0.5%/year panel degradation)  
+💵 25-year Savings
+
+---
+
+## 7️⃣ Recommendations
+
+Rule-based recommendations built from the measured results: how much of the roof is usable, obstacles, the best tilt for the location, payback, and upkeep.
+
+---
+
+## 8️⃣ Interactive Visualization & Report
+
+✅ Panel layout overlay and zone map  
+✅ Roof, obstacle and usable areas  
+✅ Monthly generation chart  
+✅ Payback chart  
+✅ Downloadable text report
+
+---
+
+# 🧠 Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| OpenCV | Roof segmentation, obstacle detection, panel packing |
+| NumPy | Image maths |
+| PVGIS API | Location-based solar yield |
+| Streamlit | Web application |
+| Matplotlib | Charts |
+
+---
+
+# 📊 Core Calculations
 
 ```text
-Trees + Road + Rooftop + Shadows
+Capacity (kWp)      = Panels that fit × Panel rating (Wp) ÷ 1000
+Annual Energy (kWh) = Capacity × PVGIS yield (kWh per kWp per year)
+Installation Cost   = Capacity × 1000 × System cost per Wp
+Annual Savings      = Annual Energy × Electricity tariff
+Payback             = Year when cumulative savings reach the installation cost
 ```
 
-After SAM:
-
-```text
-Only Rooftop Region
-```
-
 ---
 
-## Step 3 — 🚧 Obstacle Detection Using OpenCV
+# 🚀 Future Improvements
 
-OpenCV performs:
-
-🩶 Grayscale conversion  
-🌫️ Gaussian blur  
-⚫ Dark object filtering  
-🔍 Thresholding  
-🧩 Morphological operations
-
-to identify unusable rooftop regions.
-
----
-
-## Step 4 — 📐 Rooftop Usability Estimation
-
-The system combines:
-
-**SAM Mask + Obstacle Mask**
-
-to estimate deployable rooftop area.
-
-This produces:
-
-🏠 Rooftop Mask  
-🚧 Obstacle Mask  
-☀️ Final Usable Area Mask
-
----
-
-## Step 5 — ☀️ PVGIS Solar Analysis
-
-Using rooftop coordinates:
-
-📍 Latitude  
-📍 Longitude
-
-PVGIS returns solar irradiance information.
-
-This is used for:
-
-⚡ Annual Energy Estimation  
-☀️ Solar Potential Analysis
-
----
-
-## Step 6 — 💰 Financial Analysis
-
-The system estimates:
-
-💸 Installation Cost  
-💵 Annual Savings  
-📈 ROI Payback Period
-
-using rooftop size and solar irradiance.
-
----
-
-## Step 7 — 🤖 AI Recommendation Generation
-
-The system generates practical solar deployment suggestions using:
-
-- Rooftop size
-- Estimated energy output
-- Installation cost
-- ROI metrics
-
----
-
-## Step 8 — 📥 Report Generation
-
-Users can download:
-
-📄 Solar Analysis Report
-
-containing:
-
-✔ Rooftop area  
-✔ Energy generation estimate  
-✔ Installation cost  
-✔ Annual savings  
-✔ ROI payback period  
-✔ Recommendations
-
----
-
-# 🧰 Tech Stack
-
-## 👨‍💻 Programming Language
-
-- 🐍 Python
-
-## 🧠 Artificial Intelligence
-
-- 🛰️ Segment Anything Model (SAM)
-
-## 👁️ Computer Vision
-
-- 👁️ OpenCV
-- 🔢 NumPy
-
-## 🌍 Solar Intelligence
-
-- ☀️ PVGIS API
-
-## 🎨 Frontend/UI
-
-- ⚡ Streamlit
-
-## 📊 Visualization
-
-- 📈 Matplotlib
-
----
-
-# 🔮 Future Improvements
-
-🚀 Improve rooftop segmentation accuracy  
-🚀 Add GIS-scale rooftop analysis  
-🚀 Integrate advanced solar ML models  
-🚀 Add real solar subsidy estimation  
-🚀 Multi-rooftop detection  
-🚀 Better obstacle classification  
-🚀 Smart solar panel placement optimization
+- 🧠 Deep Learning Rooftop Segmentation (U-Net / SAM)
+- 🌍 Multi-language Interface
+- ☁️ Better Satellite Image Calibration
+- 📱 Mobile Responsive Dashboard
+- 🛰️ Advanced GIS Mapping
+- ☀️ Shadow casting from obstacle heights
+- 📄 PDF Report Generation
 
 ---
 
 # 👩‍💻 Author
 
-## **Sparsh Jain**
+## **Parshvi Goyal**
 
 🎓 AIML Engineering Student  
-☀️ AI • Computer Vision • Solar Intelligence
+☀️ AI Project Enthusiast
+
+### 🔗 GitHub
+https://github.com/parshvigoyal/solar-industry-ai-assistant
+
+### 🌐 Streamlit Deployment
+https://parshvigoyal-solar-ai.streamlit.app/
 
 ---
 
-# 📜 Copyright & Usage Notice
+# ⭐ Final Project Summary
 
-```text
-Copyright © 2026 Sparsh Jain.
-All Rights Reserved.
-
-Unauthorized copying, redistribution, reuse,
-academic submission, modification, reverse engineering,
-or claiming this work as original is prohibited.
-```
-
----
-
-# ⭐ Support
-
-If you found this project interesting, consider giving it a ⭐ on GitHub.
-
-🌞 Built with AI for Sustainable Energy Intelligence
+> Solar Industry AI Assistant is an AI-powered rooftop solar analysis platform that combines OpenCV rooftop and obstacle detection, real panel layout, PVGIS solar yield data, financial ROI modeling and data-driven recommendations to help users evaluate rooftop solar installation potential through an interactive Streamlit dashboard.
