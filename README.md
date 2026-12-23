@@ -1,18 +1,19 @@
-# 🌞 Solar Industry AI Assistant
+# ☀️ Solar-IQ
 
 > ### AI-Powered Rooftop Solar Analysis & Financial Estimation Platform  
 > Built using **OpenCV, PVGIS and Streamlit**
 
-**Live app:** [parshvigoyal-solar-ai.streamlit.app](https://parshvigoyal-solar-ai.streamlit.app/)  
-**Original project:** [parshvigoyal/solar-industry-ai-assistant](https://github.com/parshvigoyal/solar-industry-ai-assistant) by Parshvi Goyal. This repository is a copy of it.
+**Live app:** [solar-iq.streamlit.app](https://solar-iq.streamlit.app/)  
+**Maintained by:** [Sparsh Jain](https://github.com/Sparsh0227)  
+**Based on:** [Solar Industry AI Assistant](https://github.com/parshvigoyal/solar-industry-ai-assistant) by Parshvi Goyal
 
-This is the first version of SolarIQ, rebuilt with classical OpenCV (no deep-learning model). The newer version, [SolarIQ Pro](https://github.com/parshvigoyal/solarIQ-pro-by-parshvi), lets you click a roof and segments it with MobileSAM.
+Upload a satellite image of a rooftop and Solar-IQ finds the roof, marks obstacles, lays out real-size panels, and estimates energy, cost and payback. It uses classical OpenCV, with no deep-learning model.
 
 ---
 
 ## 🧭 Overview
 
-**Solar Industry AI Assistant** is an intelligent web-based application that analyzes rooftop satellite images to estimate:
+**Solar-IQ** is an intelligent web-based application that analyzes rooftop satellite images to estimate:
 
 ✅ Usable Rooftop Area  
 ✅ Annual Solar Energy Generation  
@@ -202,21 +203,17 @@ requirements.txt            Python packages
 
 ---
 
-# 👩‍💻 Author
+# 👤 Maintainer
 
-## **Parshvi Goyal**
+## **Sparsh Jain**
 
 🎓 AIML Engineering Student  
-☀️ AI Project Enthusiast
+☀️ AI • Computer Vision • Solar Intelligence
 
-### 🔗 Original Repository
-https://github.com/parshvigoyal/solar-industry-ai-assistant
-
-### 🌐 Streamlit Deployment
-https://parshvigoyal-solar-ai.streamlit.app/
+🔗 GitHub: https://github.com/Sparsh0227
 
 ---
 
 # ⭐ Final Project Summary
 
-> Solar Industry AI Assistant is an AI-powered rooftop solar analysis platform that combines OpenCV rooftop and obstacle detection, real panel layout, PVGIS solar yield data, financial ROI modeling and data-driven recommendations to help users evaluate rooftop solar installation potential through an interactive Streamlit dashboard.
+> Solar-IQ is an AI-powered rooftop solar analysis platform that combines OpenCV rooftop and obstacle detection, real panel layout, PVGIS solar yield data, financial ROI modeling and data-driven recommendations to help users evaluate rooftop solar installation potential through an interactive Streamlit dashboard.
