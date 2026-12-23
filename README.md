@@ -3,7 +3,8 @@
 > ### AI-Powered Rooftop Solar Analysis & Financial Estimation Platform  
 > Built using **OpenCV, PVGIS and Streamlit**
 
-**Live app:** [parshvigoyal-solar-ai.streamlit.app](https://parshvigoyal-solar-ai.streamlit.app/)
+**Live app:** [parshvigoyal-solar-ai.streamlit.app](https://parshvigoyal-solar-ai.streamlit.app/)  
+**Original project:** [parshvigoyal/solar-industry-ai-assistant](https://github.com/parshvigoyal/solar-industry-ai-assistant) by Parshvi Goyal. This repository is a copy of it.
 
 This is the first version of SolarIQ, rebuilt with classical OpenCV (no deep-learning model). The newer version, [SolarIQ Pro](https://github.com/parshvigoyal/solarIQ-pro-by-parshvi), lets you click a roof and segments it with MobileSAM.
 
@@ -164,6 +165,31 @@ Payback             = Year when cumulative savings reach the installation cost
 
 ---
 
+# 💻 Run Locally
+
+```bash
+git clone https://github.com/Sparsh0227/Solar-IQ.git
+cd Solar-IQ
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Then upload a rooftop image. Sample images are included: `CV Raman.png`, `Hostel.png` and `IT BUILDING.png`.
+
+---
+
+# 📁 Project Structure
+
+```text
+app.py                      Streamlit dashboard
+utils/rooftop_analysis.py   roof, obstacle and panel-layout detection (OpenCV)
+utils/solar_data.py         PVGIS solar yield
+utils/solar_calculator.py   energy, cost, savings and payback
+requirements.txt            Python packages
+```
+
+---
+
 # 🚀 Future Improvements
 
 - 🧠 Deep Learning Rooftop Segmentation (U-Net / SAM)
@@ -183,7 +209,7 @@ Payback             = Year when cumulative savings reach the installation cost
 🎓 AIML Engineering Student  
 ☀️ AI Project Enthusiast
 
-### 🔗 GitHub
+### 🔗 Original Repository
 https://github.com/parshvigoyal/solar-industry-ai-assistant
 
 ### 🌐 Streamlit Deployment
